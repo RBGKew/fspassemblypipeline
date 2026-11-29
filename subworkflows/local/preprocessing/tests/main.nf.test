@@ -19,8 +19,8 @@ nextflow_workflow {
             assert cols.size() >= 4 : "assets/samplesheet.csv row format is invalid"
 
             def sampleId = cols[0].trim()
-            def r1Path = "${projectDir}/${cols[1].trim().replaceFirst('^\\./', '')}"
-            def r2Path = "${projectDir}/${cols[2].trim().replaceFirst('^\\./', '')}"
+            def r1Path = "${cols[1].trim().replaceFirst('^\\./', '')}"
+            def r2Path = "${cols[2].trim().replaceFirst('^\\./', '')}"
 
             workflow {
                 """
