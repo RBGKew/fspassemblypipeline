@@ -54,6 +54,7 @@ Initial release of nf-core/fspassemblypipeline, created with the [nf-core](https
 - 18/06/2026 - Added Masurca assembler.
 - 23/06/2026 - Added local module for spades using merged reads.
 - 30/10/2026 - Added module and script to extract metrics from the draft assemblies in a single tsv.
+- 30/11/2026 - Added nf-co2footprint@1.4.1 to track carbon footprint
 
 ### `Fixed`
 
