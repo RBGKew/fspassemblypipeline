@@ -87,6 +87,53 @@ jobs:
         with:
           fetch-depth: 0
 
+      # BUSCO runs with --offline, so fetch the lineages the test needs once and cache them
+      # across runs. Keep BUSCO_LINEAGES in sync with the lineages the test samples resolve to
+      # (general lineage + each sample's specific lineage). The cache key is built from each
+      # lineage's release date, so a new BUSCO release refreshes it.
+      - name: Resolve BUSCO lineage versions
+        id: busco_version
+        env:
+          BUSCO_LINEAGES: fungi_odb12
+        run: |
+          curl -fsSL https://busco-data.ezlab.org/v5/data/file_versions.tsv -o "$RUNNER_TEMP/busco_file_versions.tsv" \
+            || touch "$RUNNER_TEMP/busco_file_versions.tsv"
+          : > "$RUNNER_TEMP/busco_lineages.txt"
+          for L in $BUSCO_LINEAGES; do
+            V=$(awk -v l="$L" '$1 == l { print $2 }' "$RUNNER_TEMP/busco_file_versions.tsv")
+            echo "$L ${V:-unknown}" >> "$RUNNER_TEMP/busco_lineages.txt"
+          done
+          cat "$RUNNER_TEMP/busco_lineages.txt"
+          echo "hash=$(sha256sum "$RUNNER_TEMP/busco_lineages.txt" | cut -c1-16)" >> "$GITHUB_OUTPUT"
+          echo "BUSCO_LINEAGES_PATH=$HOME/busco_db" >> "$GITHUB_ENV"
+
+      - name: Restore BUSCO lineage cache
+        uses: actions/cache@v4
+        with:
+          path: ~/busco_db
+          key: busco-${{ steps.busco_version.outputs.hash }}
+          # If the version lookup failed, fall back to the most recent cached copy
+          restore-keys: busco-
+
+      - name: Download missing BUSCO lineages
+        run: |
+          DB="$BUSCO_LINEAGES_PATH/lineages"
+          mkdir -p "$DB"
+          while read -r L V; do
+            if [ -f "$DB/$L/dataset.cfg" ]; then
+              echo "Using cached $L"
+              continue
+            fi
+            if [ "$V" = "unknown" ]; then
+              echo "::error::Could not resolve the $L version from busco-data.ezlab.org and no cached copy exists"
+              exit 1
+            fi
+            echo "Downloading $L ($V)"
+            curl -fsSL "https://busco-data.ezlab.org/v5/data/lineages/${L}.${V}.tar.gz" | tar -xz -C "$DB"
+            test -f "$DB/$L/dataset.cfg"
+          done < "$RUNNER_TEMP/busco_lineages.txt"
+          du -sh "$DB"/*
+
       - name: Run nf-test
         id: run_nf_test
         uses: ./.github/actions/nf-test

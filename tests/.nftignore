@@ -33,3 +33,7 @@ genome_assembly/R1R2/*/*/megahit/*.contigs.fa.gz
 genome_assembly/R1R2/*/*/megahit/intermediate_contigs/*.fa.gz
 genome_assembly/R1R2/*/*/merquryfk/megahit/*_megahit.qv
 genome_assembly/assemblies/*/*_megahit.fa.gz
+# Gives abosulte path, which is not deterministic
+genome_assembly/**/busco_{general,specific}/**/short_summary.*.{txt,json}
+genome_assembly/**/*-busco/*/run_*/short_summary.{txt,json}
+genome_assembly/**/*-busco/*/logs/*.log

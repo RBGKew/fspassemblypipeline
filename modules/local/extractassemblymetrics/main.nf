@@ -8,7 +8,7 @@ process EXTRACTASSEMBLYMETRICS {
         'community.wave.seqera.io/library/matplotlib_numpy_pandas_python:a03b8e12185b7953' }"
 
     input:
-    tuple val(meta), path(busco_general), path(busco_specific),
+    tuple val(meta), path(busco_general, stageAs: "busco_general/*"), path(busco_specific, stageAs: "busco_specific/*"),
           path(quast_results), path(merqury_qv), path(merqury_completeness),
           path(coverage_summary)
 
