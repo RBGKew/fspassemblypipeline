@@ -42,3 +42,7 @@ genome_assembly/best_assembly/*/quast/**
 genome_assembly/best_assembly/*/busco_{general,specific}/*-busco.log
 genome_assembly/best_assembly/*/busco_{general,specific}/short_summary.*.{txt,json}
 genome_assembly/best_assembly/*/pypolca/*/*.vcf
+# These are also non-deterministic unfortunately
+genome_assembly/best_assembly/*/coverageviz/*-coverageviz.log
+genome_assembly/best_assembly/*/bwamem2/*.bam
+genome_assembly/best_assembly/*/bwamem2/*.bam.bai
