@@ -134,7 +134,7 @@ workflow SELECT_BEST_ASSEMBLY_AND_QC {
         name: 'drafts_metrics.tsv',
         keepHeader: true,
         skip: 1,  // skip header in all but first file
-        sort: true, // sort by sample id
+        sort: { it.name }, // sort by sample id
         storeDir: "${params.outdir}/genome_assembly"
     )
 
@@ -333,7 +333,7 @@ workflow SELECT_BEST_ASSEMBLY_AND_QC {
         name: 'assembly_metrics.tsv',
         keepHeader: true,
         skip: 1,  // skip header in all but first file
-        sort: true, // sort by sample id
+        sort: { it.name }, // sort by sample id
         storeDir: "${params.outdir}/genome_assembly"
     )
 

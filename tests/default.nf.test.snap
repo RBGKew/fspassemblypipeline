@@ -1950,7 +1950,6 @@
                 "sample_1.spectra-asm.ln.png:md5,c46ec6699218ce86eb4ee0b5ea3afe89",
                 "sample_1.spectra-asm.st.png:md5,c35542f59a1edd07296c73232285321a",
                 "sample_1.report:md5,ec85970c9fd3c4c73d5f539cf5404861",
-                "sample_1.vcf:md5,deacdb85ce8651f04108b46edbee6039",
                 "sample_1_corrected.fasta:md5,24908456152c099ca42734da0d015044",
                 "sample_1.txt:md5,4ace863151f7a02c7253e4f882b115ce",
                 "sample_1_corrected.fasta.fai:md5,94039264e6d72a39a6dde6daf827a436",
@@ -2003,7 +2002,6 @@
                 "sample_2.spectra-asm.ln.png:md5,eac3bee87c336f494482083da287c8b1",
                 "sample_2.spectra-asm.st.png:md5,f641198a3d57135119d5830f45d8a447",
                 "sample_2.report:md5,3f0be73bc1d23e18358a331e10ca74c6",
-                "sample_2.vcf:md5,1927b99a91c36b79d7eeaa8fcac97f4f",
                 "sample_2_corrected.fasta:md5,354423be616cfb6ac02badf57bba77ab",
                 "sample_2.txt:md5,e241b13ae4207d37e65976bcf933781f",
                 "sample_2_corrected.fasta.fai:md5,7bd50ab381133eddb5032cfd09e49c73",
@@ -2027,7 +2025,7 @@
                 "sample_2_R1R2_manual_spades_drafts_metrics.tsv:md5,452d374988ab8b88f875d18bf75f4dbb",
                 "sample_2_R1R2_reads_length_megahit_drafts_metrics.tsv:md5,ca87f5e25c10da841a01f2eba27876d3",
                 "sample_2_R1R2_reads_length_spades_drafts_metrics.tsv:md5,d820c566f86b7110b9d299f48c39f597",
-                "drafts_metrics.tsv:md5,6af2cca63ec53f959511e0072fd22e53",
+                "drafts_metrics.tsv:md5,dae7f33c39283b249673d4eee107760f",
                 ".sample_1.ktab.1:md5,d2a64bc8cfa7c9e54b291109e3b75c1b",
                 ".sample_1.ktab.2:md5,8d4be09a07aae50a463ff3515f127833",
                 ".sample_1.ktab.3:md5,0d9fc4d6cbf7bdd99ad8038417705801",
@@ -2134,7 +2132,7 @@
                 "statistics_all.csv:md5,20a9a2df5bace845215e8bea25167935"
             ]
         ],
-        "timestamp": "2026-12-01T18:00:45.591996",
+        "timestamp": "2026-12-02T12:22:03.051871",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
