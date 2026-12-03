@@ -1934,8 +1934,6 @@
                 "sample_1_corrected.fasta.ann:md5,19df07a95d4ca6a9857bbd585b9084ad",
                 "sample_1_corrected.fasta.bwt.2bit.64:md5,81456dc681f9525b5b3d7620ad82092a",
                 "sample_1_corrected.fasta.pac:md5,ca8916fa1b6a582f4c8708e105fcc978",
-                "sample_1.bam:md5,df6c5df809ad128f3f999f7bf15a077b",
-                "sample_1-coverageviz.log:md5,9d5730fbc8a7331822d4385215bc2f64",
                 "sample_1_coverage_plot.png:md5,7ed2319231bdf08b94e5711527698849",
                 "sample_1_coverage_summary.txt:md5,817eb9e2e507a3cc79a6888fcbdb8838",
                 "sample_1_assembly_metrics.tsv:md5,2ec3f9ade778058e65e4ad416ce8469a",
@@ -1954,7 +1952,6 @@
                 "sample_1.txt:md5,4ace863151f7a02c7253e4f882b115ce",
                 "sample_1_corrected.fasta.fai:md5,94039264e6d72a39a6dde6daf827a436",
                 "sample_1.flagstat:md5,12545381f52fb98ab2882156109aff05",
-                "sample_1.bam.bai:md5,c0c1c978b5ca59efacbed7da0387dff3",
                 "auN_quast.txt:md5,05c2c0793e5f426928ffc1b1b9d653dd",
                 "best_assembly.txt:md5,daa338b84b7ab1eee70db2ac5cb52c38",
                 "best_assembly_meta.txt:md5,800ffeb8b6452e6b3a87dacc1f735bee",
@@ -1986,8 +1983,6 @@
                 "sample_2_corrected.fasta.ann:md5,42914766244c7c872db2749381ba9d66",
                 "sample_2_corrected.fasta.bwt.2bit.64:md5,0d4420f7df3e5f45d828138d83fd0a30",
                 "sample_2_corrected.fasta.pac:md5,f13bd23bbe95a16076c7e1b736a2235d",
-                "sample_2.bam:md5,bfa4b402a4b59579170ca05b8df112be",
-                "sample_2-coverageviz.log:md5,c3b2d5456ac8c05e8f8df53ccd111825",
                 "sample_2_coverage_plot.png:md5,c96ff675e5e7af7a1f17dbea35aba4ef",
                 "sample_2_coverage_summary.txt:md5,35d5ce042f2a745d9f34c7da43520119",
                 "sample_2_assembly_metrics.tsv:md5,61d82a86d30644bfa58af545a9b45415",
@@ -2006,7 +2001,6 @@
                 "sample_2.txt:md5,e241b13ae4207d37e65976bcf933781f",
                 "sample_2_corrected.fasta.fai:md5,7bd50ab381133eddb5032cfd09e49c73",
                 "sample_2.flagstat:md5,3f3c1e061e221e74a74faff567d40a2f",
-                "sample_2.bam.bai:md5,e5caad6a31f6716d090dc8285253c978",
                 "auN_quast.txt:md5,583aaebc2363686371800d14baab8bbb",
                 "best_assembly.txt:md5,7e0a1acf2f16900b6487f72948e10f7f",
                 "best_assembly_meta.txt:md5,ae599051226515e72cf255867ff9b7a6",
@@ -2132,7 +2126,7 @@
                 "statistics_all.csv:md5,20a9a2df5bace845215e8bea25167935"
             ]
         ],
-        "timestamp": "2026-12-02T12:22:03.051871",
+        "timestamp": "2026-12-03T11:49:33.884015",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
