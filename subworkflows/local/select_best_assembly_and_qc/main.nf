@@ -41,6 +41,13 @@ workflow SELECT_BEST_ASSEMBLY_AND_QC {
 
     RENAME_ASSEMBLIES ( ch_draft_assemblies_input )
 
+    // print a warning if any assembly was empty and therefore not renamed. The output channel of RENAME_ASSEMBLIES is a tuple with meta and status, where status is either "ok" or "empty". We filter for the "empty" status and print a warning for each sample.
+    RENAME_ASSEMBLIES.out.status
+    .filter { meta, status -> status == 'empty' }
+    .subscribe { meta, status ->
+        log.warn("Assembly for sample '${meta.assembly_id}' is empty. It was not renamed and will be excluded from downstream steps.")
+    }
+
     BUSCO_BUSCO ( RENAME_ASSEMBLIES.out.renamed_assemblies, params.busco_mode, params.busco_lineage, params.busco_lineages_path ?:[], params.busco_config_file ?:[], params.busco_clean_intermediates )
 
     // Map samples to their best BUSCO database based on taxonomy

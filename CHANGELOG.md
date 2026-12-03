@@ -89,6 +89,7 @@ Initial release of nf-core/fspassemblypipeline, created with the [nf-core](https
 - 15/10/2026 - Fix regex escape sequences in Perl version check
 - 11/11/2026 - Updating all modules
 - 17/11/2026 - updating template to version 4.2.2
+- 03/12/2026 - Added logic to check if assemblies are empty before passing them downstream
 
 ### `Dependencies`
 
