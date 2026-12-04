@@ -45,7 +45,7 @@ process BLOBTOOLKIT_CREATEBLOBDIR {
 
     # Tiara can emit only a header when no contigs meet its minimum length.
     # Read the full stream so damaged gzip input still fails under pipefail.
-    
+
     tiara_rows=\$(gzip -cdf -- "${tiara}" | awk 'NR > 1 && NF { n++ } END { print n+0 }')
     if [ "\$tiara_rows" -gt 0 ]; then
         blobtools add \\
