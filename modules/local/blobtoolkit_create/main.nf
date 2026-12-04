@@ -43,12 +43,20 @@ process BLOBTOOLKIT_CREATEBLOBDIR {
        --text-header \\
         ${prefix}
 
-    blobtools add \\
-     --text ${tiara} \\
-     --text-delimiter "\t" \\
-      --text-cols "sequence_id=identifiers,class_fst_stage=tiara" \\
-      --text-header \\
-        ${prefix}
+    # Tiara can emit only a header when no contigs meet its minimum length.
+    # Read the full stream so damaged gzip input still fails under pipefail.
+    
+    tiara_rows=\$(gzip -cdf -- "${tiara}" | awk 'NR > 1 && NF { n++ } END { print n+0 }')
+    if [ "\$tiara_rows" -gt 0 ]; then
+        blobtools add \\
+            --text ${tiara} \\
+            --text-delimiter "\t" \\
+            --text-cols "sequence_id=identifiers,class_fst_stage=tiara" \\
+            --text-header \\
+            ${prefix}
+    else
+        echo "WARNING: ${prefix}: Tiara has no data rows; no Tiara classification field was added." >&2
+    fi
 
     blobtools add \\
       --hits ${hits} \\
