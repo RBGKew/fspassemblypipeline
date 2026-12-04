@@ -35,6 +35,7 @@ workflow PIPELINE_INITIALISATION {
     help              // boolean: Display help message and exit
     help_full         // boolean: Show the full help message
     show_hidden       // boolean: Show hidden parameters in the help message
+    min_input_size_mb // integer: Samples with less input data (MB) than this are skipped (0 = disabled)
 
     main:
 
@@ -89,7 +90,7 @@ workflow PIPELINE_INITIALISATION {
         before_text,
         after_text,
         command,
-        false
+        null
     )
 
     //
@@ -102,6 +103,9 @@ workflow PIPELINE_INITIALISATION {
     //
     // Create channel from input file provided through params.input
     //
+
+    // Convert min_input_size_mb to bytes for use downstream
+    def min_input_bytes = (min_input_size_mb ?: 0) * 1024L * 1024L
 
     channel
         .fromList(samplesheetToList(input, "${projectDir}/assets/schema_input.json"))
@@ -126,6 +130,9 @@ workflow PIPELINE_INITIALISATION {
         .map {
             meta, fastqs ->
                 return [ meta, fastqs.flatten() ]
+        }
+        .filter { meta, files ->
+            filterOnMinInputSize(meta, files, min_input_bytes)
         }
         .set { ch_samplesheet }
 
@@ -166,7 +173,7 @@ workflow PIPELINE_COMPLETION {
                 plaintext_email,
                 outdir,
                 monochrome_logs,
-                multiqc_reports.getVal(),
+                multiqc_reports.isBound() ? multiqc_reports.getVal() : [],
             )
         }
 
@@ -184,6 +191,22 @@ workflow PIPELINE_COMPLETION {
     FUNCTIONS
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
+
+// Drop samples whose read data is below the minimum size threshold
+def filterOnMinInputSize(meta, files, min_bytes) {
+    // Only filter raw-read samples; any other type (e.g. bam) always passes
+    if (!min_bytes || meta.type != 'raw') {
+        return true
+    }
+    // Sum all read files (R1 + R2, across all runs of the sample)
+    def total_bytes = files.sum { f -> f.size() } as long
+    if (total_bytes < min_bytes) {
+        def total_mb = String.format('%.2f', total_bytes / (1024 * 1024))
+        log.warn "Skipping sample '${meta.id}': ${total_mb} MB of raw input data is below the minimum of ${min_bytes.intdiv(1024 * 1024)} MB (--min_input_size_mb)"
+        return false
+    }
+    return true
+}
 
 // Add assembler name to meta.id for all assemblies to avoid conflicts in downstream processes that use meta.id for naming outputs (e.g. busco, quast, merquryfk)
 def createAssemblyMeta (meta, assembly, assembler) {

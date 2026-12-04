@@ -28,8 +28,7 @@ jobs:
   nf-test-changes:
     name: nf-test-changes
     runs-on: # use self-hosted runners
-      - runs-on=${{ github.run_id }}-nf-test-changes
-      - runner=4cpu-linux-x64
+      - ubuntu-latest
     outputs:
       shard: ${{ steps.set-shards.outputs.shard }}
       total_shards: ${{ steps.set-shards.outputs.total_shards }}
@@ -62,8 +61,7 @@ jobs:
     needs: [nf-test-changes]
     if: ${{ needs.nf-test-changes.outputs.total_shards != '0' }}
     runs-on: # use self-hosted runners
-      - runs-on=${{ github.run_id }}-nf-test
-      - runner=4cpu-linux-x64
+      - ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
@@ -78,7 +76,7 @@ jobs:
           - isMain: false
             profile: "singularity"
         NXF_VER:
-          - "25.10.4"
+          - "26.04.0"
           - "latest-everything"
     env:
       NXF_ANSI_LOG: false
@@ -88,6 +86,53 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
+
+      # BUSCO runs with --offline, so fetch the lineages the test needs once and cache them
+      # across runs. Keep BUSCO_LINEAGES in sync with the lineages the test samples resolve to
+      # (general lineage + each sample's specific lineage). The cache key is built from each
+      # lineage's release date, so a new BUSCO release refreshes it.
+      - name: Resolve BUSCO lineage versions
+        id: busco_version
+        env:
+          BUSCO_LINEAGES: fungi_odb12
+        run: |
+          curl -fsSL https://busco-data.ezlab.org/v5/data/file_versions.tsv -o "$RUNNER_TEMP/busco_file_versions.tsv" \
+            || touch "$RUNNER_TEMP/busco_file_versions.tsv"
+          : > "$RUNNER_TEMP/busco_lineages.txt"
+          for L in $BUSCO_LINEAGES; do
+            V=$(awk -v l="$L" '$1 == l { print $2 }' "$RUNNER_TEMP/busco_file_versions.tsv")
+            echo "$L ${V:-unknown}" >> "$RUNNER_TEMP/busco_lineages.txt"
+          done
+          cat "$RUNNER_TEMP/busco_lineages.txt"
+          echo "hash=$(sha256sum "$RUNNER_TEMP/busco_lineages.txt" | cut -c1-16)" >> "$GITHUB_OUTPUT"
+          echo "BUSCO_LINEAGES_PATH=$HOME/busco_db" >> "$GITHUB_ENV"
+
+      - name: Restore BUSCO lineage cache
+        uses: actions/cache@v4
+        with:
+          path: ~/busco_db
+          key: busco-${{ steps.busco_version.outputs.hash }}
+          # If the version lookup failed, fall back to the most recent cached copy
+          restore-keys: busco-
+
+      - name: Download missing BUSCO lineages
+        run: |
+          DB="$BUSCO_LINEAGES_PATH/lineages"
+          mkdir -p "$DB"
+          while read -r L V; do
+            if [ -f "$DB/$L/dataset.cfg" ]; then
+              echo "Using cached $L"
+              continue
+            fi
+            if [ "$V" = "unknown" ]; then
+              echo "::error::Could not resolve the $L version from busco-data.ezlab.org and no cached copy exists"
+              exit 1
+            fi
+            echo "Downloading $L ($V)"
+            curl -fsSL "https://busco-data.ezlab.org/v5/data/lineages/${L}.${V}.tar.gz" | tar -xz -C "$DB"
+            test -f "$DB/$L/dataset.cfg"
+          done < "$RUNNER_TEMP/busco_lineages.txt"
+          du -sh "$DB"/*
 
       - name: Run nf-test
         id: run_nf_test
@@ -127,7 +172,7 @@ jobs:
 
       - name: Upload PR comment fragment
         if: ${{ always() && steps.run_nf_test.outcome == 'failure' && matrix.NXF_VER == 'latest-everything' }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: pr-comment-fragment-${{ strategy.job-index }}
           path: pr-comment-fragment/
@@ -136,8 +181,7 @@ jobs:
     needs: [nf-test]
     if: always()
     runs-on: # use self-hosted runners
-      - runs-on=${{ github.run_id }}-confirm-pass
-      - runner=2cpu-linux-x64
+      - ubuntu-latest
     steps:
       - name: One or more tests failed (excluding latest-everything)
         if: ${{ contains(needs.*.result, 'failure') }}
@@ -161,7 +205,7 @@ jobs:
 
       - name: Download PR comment fragments
         if: ${{ always() }}
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         continue-on-error: true
         with:
           pattern: pr-comment-fragment-*
@@ -195,7 +239,7 @@ jobs:
 
       - name: Upload PR comment artifact
         if: ${{ always() }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: pr-comment
           path: pr-comment/
