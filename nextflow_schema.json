@@ -456,6 +456,10 @@
         },
         "kmergenie_extra_args": {
             "type": "string"
+        },
+        "min_input_size_mb": {
+            "type": "integer",
+            "default": 10
         }
     }
 }
