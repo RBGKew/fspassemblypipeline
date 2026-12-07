@@ -93,6 +93,7 @@ Initial release of nf-core/fspassemblypipeline, created with the [nf-core](https
 - 03/12/2026 - Added logic to check if assemblies are empty before passing them downstream
 - 07/12/2026 - Added feature to skip adding Tiara results to blobtools if there are no contigs above 1kbp in the Assembly results
 - 07/12/2026 - Confirmed no contigs below 1kbp does not break comparison module
+- 07/12/2026 - Skip samples with <5 MB of trimmed reads and handle GeneScopeFK failures
 
 ### `Dependencies`
 
