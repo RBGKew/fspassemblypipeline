@@ -194,6 +194,12 @@ See the main [Nextflow documentation](https://www.nextflow.io/docs/latest/config
 
 If you have any questions or issues please send us a message on [Slack](https://nf-co.re/join/slack) on the [`#configs` channel](https://nfcore.slack.com/channels/configs).
 
+## Post-trimming size filter and GeneScopeFK failures
+
+Raw samples with a total compressed FASTQ size below `--min_trimmed_size_mb` (default: 5) after fastp trimming are skipped. For paired-end samples, R1 and R2 sizes are added together. As with the existing raw input size filter, 1 MB means 1024 × 1024 bytes; samples exactly at the threshold pass. Skipped sample IDs and sizes are recorded in the Nextflow log. Raw QC and fastp trimming reports remain available, but subsequent per-sample analysis is not scheduled. Set the threshold to `0` to disable it (as in the small CI test profile). This check applies to raw-read preprocessing; cleaned-read and BAM inputs bypass it. The existing `min_input_size_mb` check on original input files still applies independently.
+
+Assembly inputs do not depend on GeneScopeFK results. For each P1/P2 model, known histogram fitting errors (`chol2inv`/`NA/NaN` in `estimate_Genome_peakp`, invalid plot limits in `report_results`, and the empty `start:length(kmer_trans)` error) are logged and ignored immediately. Other GeneScopeFK task failures are retried up to three times (four attempts total), then logged and ignored if unresolved. Failure of one model does not skip the other model or the sample's assembly. Missing model estimates remain empty in the K-mer summary, including when every GeneScopeFK model fails. This policy applies specifically to GeneScopeFK tasks; other modules keep their existing error handling.
+
 ## Running in the background
 
 Nextflow handles job submissions and supervises the running jobs. The Nextflow process must run until the pipeline is finished.
