@@ -90,6 +90,8 @@ Initial release of nf-core/fspassemblypipeline, created with the [nf-core](https
 - 11/11/2026 - Updating all modules
 - 17/11/2026 - updating template to version 4.2.2
 - 03/12/2026 - Added logic to check if assemblies are empty before passing them downstream
+- 07/12/2026 - Added feature to skip adding Tiara results to blobtools if there are no contigs above 1kbp in the Assembly results
+- 07/12/2026 - Confirmed no contigs below 1kbp does not break comparison module
 
 ### `Dependencies`
 
