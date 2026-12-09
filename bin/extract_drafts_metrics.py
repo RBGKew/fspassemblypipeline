@@ -72,9 +72,17 @@ def parse_quast_file(filepath, assembly_name):
         df = pd.read_csv(filepath, sep='\t')
         df = df[df['Assembly'] == assembly_name]
         if len(df) == 0:
-            print(f"Assembly {assembly_name} not found in QUAST file {filepath}")
-            sys.exit(1)
-            return {}
+            print(
+                f"WARNING: Assembly {assembly_name} not found in QUAST file {filepath}",
+                file=sys.stderr,
+            )
+            # Return a dictionary with all keys set to None to maintain consistent output structure - this avoids mismatches when merqury and busco have results but quast doesn't
+            return dict.fromkeys([
+                'total_contigs>250bp', 'contigs>1000bp', 'contigs>5000bp',
+                'contigs>10000bp', 'contigs>25000bp', 'total_length>250bp',
+                'largest_contig', 'gc_percent', 'aUN', 'N50', 'N90',
+                'L50', 'L90', 'Ns_per_100kbp',
+            ])
 
         row = df.iloc[0]
 
