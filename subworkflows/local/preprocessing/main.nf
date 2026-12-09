@@ -11,18 +11,7 @@ include { FALCO_QCSTAT_COMPILING        } from '../../../modules/local/falco_qcs
 include { FQSTAT                        } from '../../../modules/local/fqstat/main'
 include { FQSTAT_SUMMARY                } from '../../../modules/local/fqstat_summary/main'
 include { KMER_STAT_SUMMARY             } from '../../../modules/local/kmer_stat_summary/main'
-
-// Check compressed file sizes without reading/decompressing FASTQ contents.
-def passesTrimmedSize(meta, reads, minimumMb) {
-    def readFiles = reads instanceof List ? reads : [reads]
-    def totalBytes = readFiles.sum { it.size() } ?: 0L
-    def minimumBytes = minimumMb * 1024L * 1024L
-    if (totalBytes < minimumBytes) {
-        log.warn "Skipping sample '${meta.id}' after fastp trimming: compressed FASTQ total ${totalBytes} bytes is below ${minimumMb} MB (${minimumBytes} bytes). No further per-sample analysis will be scheduled."
-        return false
-    }
-    return true
-}
+include { passesTrimmedSize             } from '../utils_nfcore_fspassemblypipeline_pipeline/main'
 
 workflow PREPROCESSING {
 
