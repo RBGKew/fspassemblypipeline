@@ -11,6 +11,7 @@ include { FALCO_QCSTAT_COMPILING        } from '../../../modules/local/falco_qcs
 include { FQSTAT                        } from '../../../modules/local/fqstat/main'
 include { FQSTAT_SUMMARY                } from '../../../modules/local/fqstat_summary/main'
 include { KMER_STAT_SUMMARY             } from '../../../modules/local/kmer_stat_summary/main'
+include { passesTrimmedSize             } from '../utils_nfcore_fspassemblypipeline_pipeline/main'
 
 workflow PREPROCESSING {
 
@@ -37,8 +38,13 @@ workflow PREPROCESSING {
         false
     )
 
+    // Filter once before every subsequent raw-read analysis and assembly branch.
+    ch_trimmed_reads = FASTP_TRIM.out.reads.filter { meta, reads ->
+        passesTrimmedSize(meta, reads, params.min_trimmed_size_mb)
+    }
+
     // Step 2: merge from trimmed reads while retaining unmerged and merged outputs.
-    ch_samplesheet_fastp_merge = FASTP_TRIM.out.reads.map { meta, reads -> [ meta, reads, [] ] }
+    ch_samplesheet_fastp_merge = ch_trimmed_reads.map { meta, reads -> [ meta, reads, [] ] }
 
     FASTP_MERGE (
         ch_samplesheet_fastp_merge,
@@ -48,7 +54,7 @@ workflow PREPROCESSING {
     )
 
     FALCO_AFTER_FASTP (
-        FASTP_TRIM.out.reads
+        ch_trimmed_reads
     )
 
     FALCO_AFTER_MERGE (
@@ -81,7 +87,7 @@ workflow PREPROCESSING {
     )
 
 // make a mixed channel for trimmed R1/R2 and merged reads to be processed by FQSTAT.
-    ch_fqstat_input = FASTP_TRIM.out.reads
+    ch_fqstat_input = ch_trimmed_reads
         .mix( FASTP_MERGE.out.reads_merged )
 
     FQSTAT (
@@ -99,7 +105,7 @@ workflow PREPROCESSING {
     )
 
     FASTK_FASTK (
-        FASTP_TRIM.out.reads
+        ch_trimmed_reads
     )
 
     FASTK_HISTEX (
@@ -125,25 +131,26 @@ workflow PREPROCESSING {
         .collect(sort: { a, b -> a.name <=> b.name })
         .filter { it }
 
+    // Emit [] even if every model fails, so the K-mer summary can still run.
     ch_genescopefk_p1_summary_input = GENESCOPEFK_P1.out.summary
         .map { meta, summary -> summary }
-        .collect(sort: { a, b -> a.name <=> b.name })
-        .filter { it }
+        .toList()
+        .map { files -> files.sort { a, b -> a.name <=> b.name } }
 
     ch_genescopefk_p2_summary_input = GENESCOPEFK_P2.out.summary
         .map { meta, summary -> summary }
-        .collect(sort: { a, b -> a.name <=> b.name })
-        .filter { it }
+        .toList()
+        .map { files -> files.sort { a, b -> a.name <=> b.name } }
 
     ch_genescopefk_p1_log_input = GENESCOPEFK_P1.out.log
         .map { meta, log -> log }
-        .collect(sort: { a, b -> a.name <=> b.name })
-        .filter { it }
+        .toList()
+        .map { files -> files.sort { a, b -> a.name <=> b.name } }
 
     ch_genescopefk_p2_log_input = GENESCOPEFK_P2.out.log
         .map { meta, log -> log }
-        .collect(sort: { a, b -> a.name <=> b.name })
-        .filter { it }
+        .toList()
+        .map { files -> files.sort { a, b -> a.name <=> b.name } }
 
     KMER_STAT_SUMMARY (
         ch_fastk_hist_input,
@@ -155,7 +162,7 @@ workflow PREPROCESSING {
     )
 
     emit:
-    fastp_reads            = FASTP_TRIM.out.reads  // complete trimmed R1 && R2
+    fastp_reads            = ch_trimmed_reads  // complete trimmed R1 && R2 for passing samples
     fastp_reads_merged     = FASTP_MERGE.out.reads_merged
     fastp_reads_unmerged   = FASTP_MERGE.out.reads         // unmerged after merge attempt
     falco_raw_html         = FALCO_RAW.out.html

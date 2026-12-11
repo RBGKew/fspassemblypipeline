@@ -460,6 +460,12 @@
         "min_input_size_mb": {
             "type": "integer",
             "default": 10
+        },
+        "min_trimmed_size_mb": {
+            "type": "number",
+            "minimum": 0,
+            "default": 5,
+            "description": "Minimum total compressed FASTQ size after fastp trimming, in MB (1 MB = 1024 * 1024 bytes). Paired-end R1 and R2 sizes are added. Smaller samples are skipped; 0 disables this check."
         }
     }
 }
