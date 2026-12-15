@@ -56,6 +56,7 @@ Initial release of nf-core/fspassemblypipeline, created with the [nf-core](https
 - 30/10/2026 - Added module and script to extract metrics from the draft assemblies in a single tsv.
 - 30/11/2026 - Added nf-co2footprint@1.4.1 to track carbon footprint
 - 04/12/2026 - Added filter to avoid processing samples with very low amount of data
+- 15/12/2026 - Added config file for large data input and amend the general hpc_additional.config for better memory usage
 
 ### `Fixed`
 
