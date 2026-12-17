@@ -208,6 +208,18 @@ def filterOnMinInputSize(meta, files, min_bytes) {
     return true
 }
 
+// Check compressed file sizes without reading/decompressing FASTQ contents.
+def passesTrimmedSize(meta, reads, minimumMb) {
+    def readFiles = reads instanceof List ? reads : [reads]
+    def totalBytes = readFiles.sum { it.size() } ?: 0L
+    def minimumBytes = minimumMb * 1024L * 1024L
+    if (totalBytes < minimumBytes) {
+        log.warn "Skipping sample '${meta.id}' after fastp trimming: compressed FASTQ total ${totalBytes} bytes is below ${minimumMb} MB (${minimumBytes} bytes). No further per-sample analysis will be scheduled."
+        return false
+    }
+    return true
+}
+
 // Add assembler name to meta.id for all assemblies to avoid conflicts in downstream processes that use meta.id for naming outputs (e.g. busco, quast, merquryfk)
 def createAssemblyMeta (meta, assembly, assembler) {
     def strategy = meta.kmer_strategy
