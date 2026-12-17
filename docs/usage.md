@@ -196,7 +196,7 @@ If you have any questions or issues please send us a message on [Slack](https://
 
 ### hpc config
 
-con/hpc_additional.config and conf/hpc_additional_large_input.config are design for HPC with slurm workflow manager to run data up to 100Gb. 
+con/hpc_additional.config and conf/hpc_additional_large_input.config are design for HPC with slurm workflow manager to run data up to 100Gb.
 Usage:nextflow run pipeline -c con/hpc_additional.config <other parameters.>
 
 ## Running in the background
