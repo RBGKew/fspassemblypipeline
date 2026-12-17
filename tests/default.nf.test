@@ -18,6 +18,12 @@ nextflow_pipeline {
             // stable_content: All files in ${params.outdir}/ with stable content
             def stable_content = getAllFilesFromDir(params.outdir, ignoreFile: 'tests/.nftignore')
             assert workflow.success
+            // BUSCO exits 0 even when it can't find its lineage, which silently drops every sample
+            // before best-assembly selection. Make sure selection actually happened for each sample.
+            ['sample_1', 'sample_2'].each { sample ->
+                assert path("$outputDir/genome_assembly/best_assembly/${sample}").exists(),
+                    "No best assembly selected for ${sample}: check the BUSCO tasks"
+            }
             assertAll(
                 { assert snapshot(
                     // pipeline versions.yml file for multiqc from which Nextflow version is removed because we test pipelines on multiple Nextflow versions

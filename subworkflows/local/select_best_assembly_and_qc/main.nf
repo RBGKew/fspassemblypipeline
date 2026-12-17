@@ -4,6 +4,7 @@ include { BUSCO_BUSCO                                      } from '../../../modu
 include { BUSCO_BUSCO as BUSCO_SPECIFIC                    } from '../../../modules/nf-core/busco/busco/main'
 include { MERQURYFK_MERQURYFK                              } from '../../../modules/nf-core/merquryfk/merquryfk/main'
 include { QUAST                                            } from '../../../modules/nf-core/quast/main'
+include { EXTRACTDRAFTMETRICS                              } from '../../../modules/local/extractdraftmetrics/main'
 include { SELECTBESTASSEMBLY                               } from '../../../modules/local/selectbestassembly/main'
 include { PYPOLCA_RUN                                      } from '../../../modules/nf-core/pypolca/run/main'
 include { BUSCO_BUSCO as BUSCO_FINAL                       } from '../../../modules/nf-core/busco/busco/main'
@@ -17,7 +18,7 @@ include { SAMTOOLS_FAIDX                                   } from '../../../modu
 include { SAMTOOLS_COVERAGE                                } from '../../../modules/nf-core/samtools/coverage/main'
 include { SAMTOOLS_FLAGSTAT                                } from '../../../modules/nf-core/samtools/flagstat/main'
 include { COVERAGEVIZ                                      } from '../../../modules/local/coverageviz/main'
-include { EXTRACTASSEMBLYMETRICS                            } from '../../../modules/local/extractassemblymetrics/main'
+include { EXTRACTASSEMBLYMETRICS                           } from '../../../modules/local/extractassemblymetrics/main'
 
 workflow SELECT_BEST_ASSEMBLY_AND_QC {
 
@@ -39,6 +40,13 @@ workflow SELECT_BEST_ASSEMBLY_AND_QC {
         .mix(ch_draft_assemblies_merged)
 
     RENAME_ASSEMBLIES ( ch_draft_assemblies_input )
+
+    // print a warning if any assembly was empty and therefore not renamed. The output channel of RENAME_ASSEMBLIES is a tuple with meta and status, where status is either "ok" or "empty". We filter for the "empty" status and print a warning for each sample.
+    RENAME_ASSEMBLIES.out.status
+    .filter { meta, status -> status == 'empty' }
+    .subscribe { meta, status ->
+        log.warn("Assembly for sample '${meta.assembly_id}' is empty. It was not renamed and will be excluded from downstream steps.")
+    }
 
     BUSCO_BUSCO ( RENAME_ASSEMBLIES.out.renamed_assemblies, params.busco_mode, params.busco_lineage, params.busco_lineages_path ?:[], params.busco_config_file ?:[], params.busco_clean_intermediates )
 
@@ -107,16 +115,42 @@ workflow SELECT_BEST_ASSEMBLY_AND_QC {
     // ch_draft_assemblies_mapped_to_id is: [ sample_id, meta, assembly ]
     // groupTuple(by: 0) groups by position 0 (sample_id)
     // Result: [ sample_id, [meta1, meta2, meta3], [assembly1, assembly2, assembly3] ]
-    def ch_quast_input = ch_draft_assemblies_mapped_to_id.groupTuple( by: 0 ).map { sample_id, metas, assemblies -> [ [id: sample_id], assemblies ]}
+    def ch_quast_input = ch_draft_assemblies_mapped_to_id.groupTuple( by: 0 ).map { sample_id, metas, assemblies -> [ [id: sample_id], assemblies.sort { a, b -> a.name <=> b.name } ]}
 
     QUAST ( ch_quast_input,[[],[]], [[],[]] ) // no reference fasta or gff for quast
+
+    // Create a channel with the quast results indexed by sample id
+    def ch_quast_by_id = QUAST.out.results.map { meta, res -> [ meta.id, res ] }
+
+    // Join all per-sample draft QC outputs by meta.id
+    def ch_drafts_metrics_input = BUSCO_BUSCO.out.short_summaries_txt
+        .join(BUSCO_SPECIFIC.out.short_summaries_txt, by: 0).view { "joined busco general and specific: ${it}" }
+        .join(MERQURYFK_MERQURYFK.out.qv, by: 0).view { "joined busco and merqury qv: ${it}" }
+        .join(MERQURYFK_MERQURYFK.out.stats, by: 0).view { "joined busco and merqury stats: ${it}" }
+        .map { meta, busco_gen, busco_spec, qv, comp -> [ meta.id, meta, busco_gen, busco_spec, qv, comp ] }
+        .combine(ch_quast_by_id, by: 0).view { "joined with quast: ${it}" }
+        .map { id, meta, busco_gen, busco_spec, qv, comp, quast ->
+            [ meta, busco_gen, busco_spec, quast, qv, comp ]
+        }
+        .view {"final channel: ${it}" }
+
+    EXTRACTDRAFTMETRICS( ch_drafts_metrics_input )
+
+    // Merge all per-sample rows into one CSV (collectFile handles the header)
+    def ch_drafts_metrics = EXTRACTDRAFTMETRICS.out.metrics_row.collectFile(
+        name: 'drafts_metrics.tsv',
+        keepHeader: true,
+        skip: 1,  // skip header in all but first file
+        sort: { it.name }, // sort by sample id
+        storeDir: "${params.outdir}/genome_assembly"
+    )
 
 // =================== Select best assembly =======================
 
     // Group BUSCO summaries per sample
     def ch_busco_per_sample = BUSCO_SPECIFIC.out.short_summaries_txt
         .map { meta, summary -> [ meta.id, summary ] }
-        .groupTuple(by: 0)
+        .groupTuple(by: 0, sort: { a, b -> a.name <=> b.name })
     // [ sample_id, [summary1, summary2, ...] ]
 
     // QUAST.out.tsv already emits [ [id: sample_id], tsv ]
@@ -128,7 +162,7 @@ workflow SELECT_BEST_ASSEMBLY_AND_QC {
     // Group assemblies per sample
     def ch_assemblies_per_sample = RENAME_ASSEMBLIES.out.renamed_assemblies
         .map { meta, asm -> [ meta.id, asm ] }
-        .groupTuple(by: 0)
+        .groupTuple(by: 0, sort: { a, b -> a.name <=> b.name })
     // [ sample_id, [asm1, asm2, ...] ]
 
 
@@ -306,7 +340,7 @@ workflow SELECT_BEST_ASSEMBLY_AND_QC {
         name: 'assembly_metrics.tsv',
         keepHeader: true,
         skip: 1,  // skip header in all but first file
-        sort: true, // sort by sample id
+        sort: { it.name }, // sort by sample id
         storeDir: "${params.outdir}/genome_assembly"
     )
 
@@ -325,6 +359,7 @@ workflow SELECT_BEST_ASSEMBLY_AND_QC {
     busco_full_table_specific                            = BUSCO_SPECIFIC.out.full_table
     merquryfk_completeness_stats                         = MERQURYFK_MERQURYFK.out.stats
     quast_results                                        = QUAST.out.results
+    drafts_metrics                                       = ch_drafts_metrics
 
     // Selected best assembly and its QC
     best_assembly_label                                  = SELECTBESTASSEMBLY.out.best_assembly_label
