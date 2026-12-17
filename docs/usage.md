@@ -194,6 +194,11 @@ See the main [Nextflow documentation](https://www.nextflow.io/docs/latest/config
 
 If you have any questions or issues please send us a message on [Slack](https://nf-co.re/join/slack) on the [`#configs` channel](https://nfcore.slack.com/channels/configs).
 
+### hpc config
+
+con/hpc_additional.config and conf/hpc_additional_large_input.config are design for HPC with slurm workflow manager to run data up to 100Gb.
+Usage:nextflow run pipeline -c con/hpc_additional.config <other parameters.>
+
 ## Post-trimming size filter and GeneScopeFK failures
 
 Raw samples with a total compressed FASTQ size below `--min_trimmed_size_mb` (default: 5) after fastp trimming are skipped. For paired-end samples, R1 and R2 sizes are added together. As with the existing raw input size filter, 1 MB means 1024 × 1024 bytes; samples exactly at the threshold pass. Skipped sample IDs and sizes are recorded in the Nextflow log. Raw QC and fastp trimming reports remain available, but subsequent per-sample analysis is not scheduled. Set the threshold to `0` to disable it (as in the small CI test profile). This check applies to raw-read preprocessing; cleaned-read and BAM inputs bypass it. The existing `min_input_size_mb` check on original input files still applies independently.
