@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Deprecated`
 
-## v1.1.0 - [unreleased<!-- TODO nf-core: replace with date on release -->]
+## v1.1.0 - Xerocomus [unreleased<!-- TODO nf-core: replace with date on release -->]
 
 ### `Added`
 
@@ -85,7 +85,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Deprecated`
 
-## v1.0.0 - [18/08/2026]
+## v1.0.0 - Tulostoma [18/08/2026]
 
 Initial release of nf-core/fspassemblypipeline, created with the [nf-core](https://nf-co.re/) template.
 Initial release of nf-core/fspassemblypipeline, created with the [nf-core](https://nf-co.re/) template.
