@@ -20,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### `Added`
 
 - 30/10/2026 - Added module and script to extract metrics from the draft assemblies in a single tsv.
-- 30/11/2026 - Added nf-co2footprint@1.4.1 to track carbon footprint
+- 30/11/2026 - Added nf-co2footprint@1.4.1 to track carbon footprint and citation
 - 04/12/2026 - Added pipeline CI tests
 - 04/12/2026 - Added filter to avoid processing samples with very low amount of raw data
 - 07/12/2026 - Skip samples with <5 MB of trimmed reads and handle GeneScopeFK failures (threshold can be set from config)
@@ -163,6 +163,14 @@ Initial release of nf-core/fspassemblypipeline, created with the [nf-core](https
 - 29/07/2026 - Change the hard coded k=17 to user specifid kmer size, the same with fastk.
 - 29/07/2026 - Updated citations.
 - 30/07/2026 - Updated nf-core TEMPLATE to nf-core 4.1.0
+- 03/09/2026 - changed r comparison script to read all contig headers as character, as some numerical contig headers would cause the merge later on to fail as it was a character and numeric merge
+- 15/10/2026 - Fix regex escape sequences in Perl version check
+- 11/11/2026 - Updating all modules
+- 17/11/2026 - updating template to version 4.2.2
+- 03/12/2026 - Added logic to check if assemblies are empty before passing them downstream
+- 07/12/2026 - Added feature to skip adding Tiara results to blobtools if there are no contigs above 1kbp in the Assembly results
+- 07/12/2026 - Confirmed no contigs below 1kbp does not break comparison module
+- 07/12/2026 - Skip samples with <5 MB of trimmed reads and handle GeneScopeFK failures
 
 ### `Dependencies`
 
