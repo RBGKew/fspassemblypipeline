@@ -66,17 +66,17 @@ jobs:
       fail-fast: false
       matrix:
         shard: ${{ fromJson(needs.nf-test-changes.outputs.shard) }}
+        # removed conda from profile due to genescopefk
         profile: [docker, singularity]
         isMain:
           - ${{ github.base_ref == 'master' || github.base_ref == 'main' }}
         # Exclude conda and singularity on dev
-        #exclude:
-        # excluding conda completely due to genescopefk that doesn't have a conda env
-        #          - isMain: false
-        #            profile: "conda"
-        # temporary: allowing singularity on dev to debug falco
-        #- isMain: false
-        #  profile: "singularity"
+        exclude:
+          # excluding conda completely due to genescopefk that doesn't have a conda env
+          #          - isMain: false
+          #            profile: "conda"
+          - isMain: false
+            profile: "singularity"
         NXF_VER:
           - "26.04.0"
           - "latest-everything"
@@ -148,6 +148,7 @@ jobs:
           shard: ${{ matrix.shard }}
           total_shards: ${{ env.TOTAL_SHARDS }}
 
+      # remove this after debugging
       - name: Upload Falco outputs
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
