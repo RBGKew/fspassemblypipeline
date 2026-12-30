@@ -1,10 +1,93 @@
 # nf-core/fspassemblypipeline: Changelog
 
+# nf-core/fspassemblypipeline: Changelog
+
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## v1.0.0dev - [unreleased<!-- TODO nf-core: replace with date on release -->]
+## dev - [unreleased<!-- TODO nf-core: replace with date on release -->]
 
+### `Added`
+
+### `Fixed`
+
+### `Dependencies`
+
+### `Deprecated`
+
+## v1.1.0 - Xerocomus [unreleased<!-- TODO nf-core: replace with date on release -->]
+
+### `Added`
+
+- 30/10/2026 - Added module and script to extract metrics from the draft assemblies in a single tsv.
+- 30/11/2026 - Added nf-co2footprint@1.4.1 to track carbon footprint and citation
+- 04/12/2026 - Added pipeline CI tests
+- 04/12/2026 - Added filter to avoid processing samples with very low amount of raw data
+- 07/12/2026 - Skip samples with <5 MB of trimmed reads and handle GeneScopeFK failures (threshold can be set from config)
+- 15/12/2026 - Added config file for large data input and amend the general hpc_additional.config for better memory usage
+
+### `Fixed`
+
+- 03/09/2026 - changed r comparison script to read all contig headers as character, as some numerical contig headers would cause the merge later on to fail as it was a character and numeric merge
+- 15/10/2026 - Fix regex escape sequences in Perl version check
+- 11/11/2026 - Updating all modules
+- 17/11/2026 - updating template to version 4.2.2
+- 03/12/2026 - Added logic to check if assemblies are empty before passing them downstream
+- 07/12/2026 - Added feature to skip adding Tiara results to blobtools if there are no contigs above 1kbp in the Assembly results
+- 07/12/2026 - Confirmed no contigs below 1kbp does not break comparison module
+
+### `Dependencies`
+
+| Module                       | Dependencies v1.0.0                                          | Dependencies v1.1.0 (if changed)                         |
+| ---------------------------- | ------------------------------------------------------------ | -------------------------------------------------------- |
+| local/blobtoolkit_create     | blobtoolkit:4.4.6                                            | -                                                        |
+| local/comparison             | coreutils,r-base,r-dplyr,r-ggplot2,r-readr,r-stringr,r-tidyr | R=4.5.2                                                  |
+| local/convertfcsrpt          | coreutils                                                    | coreutils=9.5                                            |
+| local/coverageviz            | python=3.14.4,matplotlib=3.10.9,pandas=3.0.2,numpy=2.4.3     | -                                                        |
+| local/createyml              | coreutils                                                    | bash: 5.2.15(1)-release                                  |
+| local/extractassemblymetrics | python=3.14.4,matplotlib=3.10.9,pandas=3.0.2,numpy=2.4.3     | -                                                        |
+| local/extractdraftmetrics    | -                                                            | python=3.14.4,matplotlib=3.10.9,pandas=3.0.2,numpy=2.4.3 |
+| local/falco_qcstat_compiling | coreutils=9.5                                                | bash: 5.2.15(1)-release                                  |
+| local/fqstat                 | coreutils,gzip,perl                                          | perl: 5.32.1                                             |
+| local/fqstat_summary         | coreutils=9.5                                                | bash: 5.2.15(1)-release                                  |
+| local/getkmergeniek          | coreutils=9.5                                                | bash: 5.2.15(1)-release                                  |
+| local/getseqkitk             | coreutils=9.5                                                | bash: 5.2.15(1)-release                                  |
+| local/kmer_stat_summary      | python=3.14.4,matplotlib=3.10.9,pandas=3.0.2,numpy=2.4.3     | -                                                        |
+| local/masurca                | masurca=4.1.4                                                | -                                                        |
+| local/rename_assemblies      | coreutils:9.5                                                | bash: 5.2.15(1)-release                                  |
+| local/selectbestassembly     | coreutils                                                    | bash: 5.2.15(1)-release                                  |
+| local/spades_merged          | spades=4.1.0                                                 | -                                                        |
+| local/sparseassembler        | sparseassembler=20160205                                     | -                                                        |
+| nf-core/abyss/abysspe        | abyss=2.3.10                                                 | -                                                        |
+| nf-core/busco/busco          | busco=6.1.0                                                  | -                                                        |
+| nf-core/bwamem2/index        | bwa-mem2=2.3,htslib=1.22.1,samtools=1.22.1                   | -                                                        |
+| nf-core/bwamem2/mem          | bwa-mem2=2.3,htslib=1.22.1,samtools=1.22.1                   | -                                                        |
+| nf-core/falco                | falco=1.2.5                                                  | -                                                        |
+| nf-core/fastk/fastk          | fastk=1.2                                                    | -                                                        |
+| nf-core/fastk/histex         | fastk=1.2                                                    | -                                                        |
+| nf-core/fastp                | fastp=1.3.6                                                  | fastp=1.4.0                                              |
+| nf-core/fcsgx/rungx          | ncbi-fcs-gx=0.5.5                                            | -                                                        |
+| nf-core/genescopefk          | fastk,genescopefk,merquryfk=1.2                              | genescopefk=4.2.0                                        |
+| nf-core/kmergenie            | kmergenie=1.7051                                             | -                                                        |
+| nf-core/megahit              | megahit=1.2.9,pigz=2.8                                       | -                                                        |
+| nf-core/merquryfk/merquryfk  | fastk=1.2,merquryfk=1.2                                      | R=4.3.3,fastk=1.2,merquryfk=1.2                          |
+| nf-core/minia                | minia=3.2.6=h22625ea_6                                       | -                                                        |
+| nf-core/multiqc              | multiqc=1.35                                                 | -                                                        |
+| nf-core/pypolca/run          | pypolca=0.4.0                                                | -                                                        |
+| nf-core/quast                | quast=5.3.0                                                  | -                                                        |
+| nf-core/samtools/coverage    | htslib=1.24,samtools=1.24                                    | htslib=1.25,samtools=1.25                                |
+| nf-core/samtools/faidx       | htslib=1.24,samtools=1.24                                    | htslib=1.25,samtools=1.25                                |
+| nf-core/samtools/flagstat    | htslib=1.24,samtools=1.24                                    | htslib=1.25,samtools=1.25                                |
+| nf-core/samtools/index       | htslib=1.24,samtools=1.24                                    | htslib=1.25,samtools=1.25                                |
+| nf-core/seqkit/stats         | seqkit=2.13.0                                                | -                                                        |
+| nf-core/spades               | spades=4.1.0                                                 | -                                                        |
+| nf-core/tiara/tiara          | tiara=1.0.3                                                  | -                                                        |
+
+### `Deprecated`
+
+## v1.0.0 - Tulostoma [18/08/2026]
+
+Initial release of nf-core/fspassemblypipeline, created with the [nf-core](https://nf-co.re/) template.
 Initial release of nf-core/fspassemblypipeline, created with the [nf-core](https://nf-co.re/) template.
 
 ### `Added`
@@ -80,8 +163,60 @@ Initial release of nf-core/fspassemblypipeline, created with the [nf-core](https
 - 29/07/2026 - Change the hard coded k=17 to user specifid kmer size, the same with fastk.
 - 29/07/2026 - Updated citations.
 - 30/07/2026 - Updated nf-core TEMPLATE to nf-core 4.1.0
+- 03/09/2026 - changed r comparison script to read all contig headers as character, as some numerical contig headers would cause the merge later on to fail as it was a character and numeric merge
+- 15/10/2026 - Fix regex escape sequences in Perl version check
+- 11/11/2026 - Updating all modules
+- 17/11/2026 - updating template to version 4.2.2
+- 03/12/2026 - Added logic to check if assemblies are empty before passing them downstream
+- 07/12/2026 - Added feature to skip adding Tiara results to blobtools if there are no contigs above 1kbp in the Assembly results
+- 07/12/2026 - Confirmed no contigs below 1kbp does not break comparison module
+- 07/12/2026 - Skip samples with <5 MB of trimmed reads and handle GeneScopeFK failures
 
 ### `Dependencies`
+
+| Module                       | Dependencies v1.0.0                                          |
+| ---------------------------- | ------------------------------------------------------------ |
+| local/blobtoolkit_create     | blobtoolkit:4.4.6                                            |
+| local/comparison             | coreutils,r-base,r-dplyr,r-ggplot2,r-readr,r-stringr,r-tidyr |
+| local/convertfcsrpt          | coreutils                                                    |
+| local/coverageviz            | python=3.14.4,matplotlib=3.10.9,pandas=3.0.2,numpy=2.4.3     |
+| local/createyml              | coreutils                                                    |
+| local/extractassemblymetrics | python=3.14.4,matplotlib=3.10.9,pandas=3.0.2,numpy=2.4.3     |
+| local/falco_qcstat_compiling | coreutils=9.5                                                |
+| local/fqstat                 | coreutils,gzip,perl                                          |
+| local/fqstat_summary         | coreutils=9.5                                                |
+| local/getkmergeniek          | coreutils=9.5                                                |
+| local/getseqkitk             | coreutils=9.5                                                |
+| local/kmer_stat_summary      | python=3.14.4,matplotlib=3.10.9,pandas=3.0.2,numpy=2.4.3     |
+| local/masurca                | masurca=4.1.4                                                |
+| local/rename_assemblies      | coreutils:9.5                                                |
+| local/selectbestassembly     | coreutils                                                    |
+| local/spades_merged          | spades=4.1.0                                                 |
+| local/sparseassembler        | sparseassembler=20160205                                     |
+| nf-core/abyss/abysspe        | abyss=2.3.10                                                 |
+| nf-core/busco/busco          | busco=6.1.0                                                  |
+| nf-core/bwamem2/index        | bwa-mem2=2.3,htslib=1.22.1,samtools=1.22.1                   |
+| nf-core/bwamem2/mem          | bwa-mem2=2.3,htslib=1.22.1,samtools=1.22.1                   |
+| nf-core/falco                | falco=1.2.5                                                  |
+| nf-core/fastk/fastk          | fastk=1.2                                                    |
+| nf-core/fastk/histex         | fastk=1.2                                                    |
+| nf-core/fastp                | fastp=1.3.6                                                  |
+| nf-core/fcsgx/rungx          | ncbi-fcs-gx=0.5.5                                            |
+| nf-core/genescopefk          | fastk,genescopefk,merquryfk=1.2                              |
+| nf-core/kmergenie            | kmergenie=1.7051                                             |
+| nf-core/megahit              | megahit=1.2.9,pigz=2.8                                       |
+| nf-core/merquryfk/merquryfk  | fastk=1.2,merquryfk=1.2                                      |
+| nf-core/minia                | minia=3.2.6=h22625ea_6                                       |
+| nf-core/multiqc              | multiqc=1.35                                                 |
+| nf-core/pypolca/run          | pypolca=0.4.0                                                |
+| nf-core/quast                | quast=5.3.0                                                  |
+| nf-core/samtools/coverage    | htslib=1.24,samtools=1.24                                    |
+| nf-core/samtools/faidx       | htslib=1.24,samtools=1.24                                    |
+| nf-core/samtools/flagstat    | htslib=1.24,samtools=1.24                                    |
+| nf-core/samtools/index       | htslib=1.24,samtools=1.24                                    |
+| nf-core/seqkit/stats         | seqkit=2.13.0                                                |
+| nf-core/spades               | spades=4.1.0                                                 |
+| nf-core/tiara/tiara          | tiara=1.0.3                                                  |
 
 ### `Deprecated`
 
