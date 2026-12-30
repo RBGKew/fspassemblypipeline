@@ -46,3 +46,5 @@ genome_assembly/best_assembly/*/pypolca/*/*.vcf
 genome_assembly/best_assembly/*/coverageviz/*-coverageviz.log
 genome_assembly/best_assembly/*/bwamem2/*.bam
 genome_assembly/best_assembly/*/samtools/index/*.bam.bai
+# Falco per-tile quality section problematic files
+preprocessing/falco/sample_2/trimmed/*_fastqc_data.txt
